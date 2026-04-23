@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Porsche 911 Carrera — Pure Performance</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Barlow:wght@200;300;400;500&family=Barlow+Condensed:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#c9a84c;--gold-muted:#8a6f2e;--white:#f4f1ec;--off-white:#d8d3ca;
+  --dark:#080808;--mid:#1c1b1a;--text-dim:#6b6762;
+}
+html{scroll-behavior:auto}
+body{background:var(--dark);color:var(--white);font-family:'Barlow',sans-serif;font-weight:300;overflow-x:hidden;cursor:none}
+
+
+
+/* PROGRESS */
+#progress-bar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--gold-muted),var(--gold));z-index:500;width:0%;transition:width .08s linear}
+
+/* NAV */
+#nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:2rem 4rem;display:flex;justify-content:space-between;align-items:center}
+.nav-logo{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:.35em;color:var(--white);text-transform:uppercase}
+.nav-logo span{color:var(--gold)}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.25em;color:var(--off-white);text-decoration:none;text-transform:uppercase;opacity:.6;transition:opacity .2s,color .2s}
+.nav-links a:hover{opacity:1;color:var(--gold)}
+
+/* SECTION DOTS */
+#section-indicator{position:fixed;right:2.5rem;top:50%;transform:translateY(-50%);z-index:200;display:flex;flex-direction:column;gap:.75rem}
+.ind-dot{width:4px;height:4px;border-radius:50%;background:var(--text-dim);transition:background .3s,transform .3s}
+.ind-dot.active{background:var(--gold);transform:scale(1.6)}
+
+/* ── THE KEY: single scroll container, single sticky viewport ── */
+#scroll-container{
+  /* Total height = sum of all scene scroll lengths + 1 viewport */
+  position:relative;
+}
+#sticky-viewport{
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow:hidden;
+}
+
+/* All scene images stacked, crossfade via opacity */
+.scene-img{
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  opacity:0;
+  transition:opacity 0s; /* instant swap within scene */
+  display:block;
+  will-change:opacity;
+  -webkit-backface-visibility:hidden;
+  backface-visibility:hidden;
+}
+.scene-img.active{opacity:1}
+
+/* Vignette */
+#vignette{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,transparent 35%,rgba(8,8,8,.65) 100%);
+  z-index:5;pointer-events:none;
+}
+
+/* ── OVERLAYS ── */
+.overlay{position:absolute;z-index:10;pointer-events:none;transition:opacity .6s ease,transform .6s ease}
+.overlay.hidden{opacity:0}
+
+/* HERO */
+#hero-overlay{bottom:12vh;left:7vw;right:7vw}
+.hero-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:clamp(10px,1.1vw,14px);letter-spacing:.35em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;opacity:0;transform:translateY(12px);animation:fadeUp 1s .3s forwards}
+.hero-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(52px,9vw,130px);line-height:.92;opacity:0;transform:translateY(20px);animation:fadeUp 1s .6s forwards}
+.hero-title em{font-style:italic;color:var(--off-white);font-size:.65em;display:block;letter-spacing:.02em}
+.hero-scroll-hint{margin-top:2.5rem;display:flex;align-items:center;gap:1rem;opacity:0;animation:fadeUp 1s 1s forwards}
+.scroll-line{width:40px;height:1px;background:var(--gold)}
+.scroll-label{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.3em;color:var(--gold-muted);text-transform:uppercase}
+
+/* INTERIOR */
+#interior-overlay{top:50%;right:7vw;transform:translateY(-50%) translateX(30px);max-width:320px;text-align:right}
+#interior-overlay.visible{transform:translateY(-50%) translateX(0)}
+
+/* ENGINE */
+#engine-overlay{top:50%;left:7vw;transform:translateY(-50%) translateX(-30px);max-width:360px}
+#engine-overlay.visible{transform:translateY(-50%) translateX(0)}
+
+/* FINAL */
+#final-overlay{bottom:10vh;left:50%;transform:translateX(-50%) translateY(20px);text-align:center;width:90vw;max-width:700px}
+#final-overlay.visible{transform:translateX(-50%) translateY(0)}
+
+/* Shared typography */
+.section-label{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.35em;color:var(--gold);text-transform:uppercase;margin-bottom:.75rem}
+.section-heading{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(28px,3.5vw,52px);line-height:1.1;margin-bottom:1.5rem}
+.bullet-list{list-style:none;display:flex;flex-direction:column;gap:.5rem;align-items:flex-end}
+.bullet-list li{font-size:clamp(11px,1vw,13px);letter-spacing:.15em;color:var(--off-white);text-transform:uppercase;display:flex;align-items:center;gap:.6rem;justify-content:flex-end}
+.bullet-list li::before{content:'';display:inline-block;width:20px;height:1px;background:var(--gold);flex-shrink:0}
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem 2rem;margin-top:.5rem}
+.spec-value{font-family:'Barlow Condensed',sans-serif;font-size:clamp(28px,3vw,44px);font-weight:500;color:var(--white);line-height:1}
+.spec-value span{font-size:.45em;color:var(--gold);letter-spacing:.1em;font-weight:300;vertical-align:super}
+.spec-label{font-size:10px;letter-spacing:.25em;color:var(--text-dim);text-transform:uppercase;margin-top:.3rem}
+.spec-divider{width:30px;height:1px;background:var(--gold-muted);margin:1.2rem 0}
+.final-car-name{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,5vw,72px);font-weight:300;letter-spacing:.05em;margin-bottom:.3rem}
+.final-price{font-family:'Barlow Condensed',sans-serif;font-size:clamp(14px,1.4vw,18px);letter-spacing:.2em;color:var(--gold);margin-bottom:2rem;text-transform:uppercase}
+.color-swatches{display:flex;justify-content:center;gap:.75rem;margin-bottom:2.2rem;pointer-events:all}
+.swatch{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color .2s,transform .2s}
+.swatch:hover,.swatch.active{border-color:var(--gold);transform:scale(1.2)}
+.color-name{font-size:10px;letter-spacing:.25em;color:var(--text-dim);text-transform:uppercase;margin-bottom:1.8rem;min-height:1.2em;transition:opacity .3s}
+.cta-row{display:flex;gap:1rem;justify-content:center;pointer-events:all}
+.btn-primary{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.25em;text-transform:uppercase;padding:14px 36px;background:var(--gold);color:var(--dark);border:none;cursor:pointer;transition:background .25s,transform .2s}
+.btn-primary:hover{background:#e0bb5e;transform:translateY(-2px)}
+.btn-secondary{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.25em;text-transform:uppercase;padding:14px 36px;background:transparent;color:var(--white);border:1px solid rgba(244,241,236,.25);cursor:pointer;transition:border-color .25s,color .25s}
+.btn-secondary:hover{border-color:var(--gold);color:var(--gold)}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--dark);z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;transition:opacity .8s ease}
+.loader-logo{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;letter-spacing:.3em;color:var(--white)}
+.loader-bar-track{width:200px;height:1px;background:#1f1f1f;overflow:hidden}
+.loader-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold-muted),var(--gold));width:0%;transition:width .3s ease}
+.loader-pct{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.3em;color:var(--gold-muted)}
+#loader.fade-out{opacity:0;pointer-events:none}
+
+/* FOOTER */
+#footer{background:#050505;padding:6rem 4rem 4rem;text-align:center;border-top:1px solid #1a1a1a}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;letter-spacing:.15em;color:var(--white);margin-bottom:.5rem}
+.footer-logo em{font-style:normal;color:var(--gold)}
+.footer-tagline{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.4em;color:var(--text-dim);text-transform:uppercase;margin-bottom:3rem}
+.footer-divider{width:60px;height:1px;background:var(--gold-muted);margin:0 auto 2.5rem}
+.footer-details{display:flex;justify-content:center;gap:4rem;margin-bottom:3rem;flex-wrap:wrap}
+.footer-col h4{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.3em;color:var(--gold-muted);text-transform:uppercase;margin-bottom:.75rem}
+.footer-col p,.footer-col a{font-size:12px;color:var(--text-dim);line-height:1.9;display:block;text-decoration:none;transition:color .2s}
+.footer-col a:hover{color:var(--off-white)}
+.footer-copy{font-size:10px;letter-spacing:.15em;color:#2e2e2e;text-transform:uppercase;padding-top:2rem;border-top:1px solid #111}
+
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+@media(max-width:768px){
+  #nav{padding:1.5rem}
+  .nav-links{display:none}
+  #section-indicator{display:none}
+  #interior-overlay{right:5vw;left:5vw;max-width:100%;text-align:left}
+  .bullet-list{align-items:flex-start}
+  .bullet-list li{justify-content:flex-start}
+  #engine-overlay{left:5vw;right:5vw;max-width:100%}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-logo">PORSCHE</div>
+  <div class="loader-bar-track"><div class="loader-bar-fill" id="loader-fill"></div></div>
+  <div class="loader-pct" id="loader-pct">0%</div>
+</div>
+
+<div id="progress-bar"></div>
+
+<nav id="nav">
+  <div class="nav-logo"><span>P</span>ORSCHE · 911</div>
+  <ul class="nav-links">
+    <li><a href="#">Overview</a></li>
+    <li><a href="#">Interior</a></li>
+    <li><a href="#">Performance</a></li>
+    <li><a href="#">Configure</a></li>
+  </ul>
+</nav>
+
+<div id="section-indicator">
+  <div class="ind-dot active"></div>
+  <div class="ind-dot"></div>
+  <div class="ind-dot"></div>
+  <div class="ind-dot"></div>
+</div>
+
+<!-- ── SINGLE SCROLL CONTAINER ── -->
+<div id="scroll-container">
+  <div id="sticky-viewport">
+
+    <!-- All scene images stacked -->
+    <img class="scene-img active" id="active-frame" alt="" draggable="false"/>
+
+    <div id="vignette"></div>
+
+    <!-- HERO overlay -->
+    <div class="overlay" id="hero-overlay">
+      <p class="hero-eyebrow">The Icon. Redefined.</p>
+      <h1 class="hero-title">PORSCHE<em>911 Carrera</em></h1>
+      <div class="hero-scroll-hint">
+        <div class="scroll-line"></div>
+        <span class="scroll-label">Scroll to explore</span>
+      </div>
+    </div>
+
+    <!-- INTERIOR overlay -->
+    <div class="overlay hidden" id="interior-overlay">
+      <p class="section-label">Cabin</p>
+      <h2 class="section-heading">Crafted<br/><em style="font-style:italic;color:var(--gold)">Interior</em></h2>
+      <ul class="bullet-list">
+        <li>Digital cockpit</li>
+        <li>Premium materials</li>
+        <li>Driver-focused design</li>
+      </ul>
+    </div>
+
+    <!-- ENGINE overlay -->
+    <div class="overlay hidden" id="engine-overlay">
+      <p class="section-label">Powertrain</p>
+      <h2 class="section-heading">Performance<br/>Engine</h2>
+      <div class="spec-divider"></div>
+      <div class="spec-grid">
+        <div class="spec-item"><div class="spec-value">3.0L<span>TT</span></div><div class="spec-label">Twin Turbo</div></div>
+        <div class="spec-item"><div class="spec-value">379<span>HP</span></div><div class="spec-label">Horsepower</div></div>
+        <div class="spec-item"><div class="spec-value">4.2<span>S</span></div><div class="spec-label">0–100 km/h</div></div>
+        <div class="spec-item"><div class="spec-value">293<span>KM/H</span></div><div class="spec-label">Top Speed</div></div>
+      </div>
+    </div>
+
+    <!-- FINAL overlay -->
+    <div class="overlay hidden" id="final-overlay">
+      <p class="section-label">Configure Yours</p>
+      <div class="final-car-name">Porsche 911</div>
+      <div class="final-price">Starting from ₹1,84,99,000</div>
+      <div class="color-swatches" id="swatches">
+        <div class="swatch active" data-color="Carrara White" style="background:#e8e4df"></div>
+        <div class="swatch" data-color="Guards Red" style="background:#a31414"></div>
+        <div class="swatch" data-color="Jet Black" style="background:#111"></div>
+        <div class="swatch" data-color="Miami Blue" style="background:#1c5e99"></div>
+        <div class="swatch" data-color="Python Green" style="background:#4a5c2b"></div>
+      </div>
+      <div class="color-name" id="color-name-label">Carrara White</div>
+      <div class="cta-row">
+        <button class="btn-primary">Book Now</button>
+        <button class="btn-secondary">Explore Config</button>
+      </div>
+    </div>
+
+  </div><!-- /sticky-viewport -->
+</div><!-- /scroll-container -->
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-logo">PORSC<em>H</em>E</div>
+  <div class="footer-tagline">There is no substitute</div>
+  <div class="footer-divider"></div>
+  <div class="footer-details">
+    <div class="footer-col">
+      <h4>Models</h4>
+      <a href="#">911 Carrera</a><a href="#">911 Turbo S</a><a href="#">Cayenne</a><a href="#">Macan</a>
+    </div>
+    <div class="footer-col">
+      <h4>Experience</h4>
+      <a href="#">Test Drive</a><a href="#">Porsche Centre</a><a href="#">Events</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <p>1-800-PORSCHE</p><p>india@porsche.com</p>
+    </div>
+  </div>
+  <p class="footer-copy">© 2026 Porsche AG. All rights reserved.</p>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════
+   SINGLE-VIEWPORT CONTINUOUS SCROLL ENGINE
+   ═══════════════════════════════════════════ */
+
+const SCENES = [
+  { id:'hero',     folder:'hero',     frameCount:240, padLength:3, ext:'png'  },
+  { id:'interior', folder:'interior', frameCount:192, padLength:3, ext:'png'  },
+  { id:'engine',   folder:'engine',   frameCount:192, padLength:3, ext:'png'  },
+  { id:'final',    folder:'final',    frameCount:192, padLength:3, ext:'jpg'  },
+];
+
+// px of scroll per frame — lower = faster
+const PX_PER_FRAME = 5;
+
+// ── Build master frame list ──────────────────────
+// Each entry: { src, sceneIdx, frameIdx }
+const masterFrames = [];
+SCENES.forEach((sc, si) => {
+  for (let i = 0; i < sc.frameCount; i++) {
+    const n = String(i + 1).padStart(sc.padLength, '0');
+    masterFrames.push({
+      src: `${sc.folder}/ezgif-frame-${n}.${sc.ext}`,
+      sceneIdx: si,
+      frameIdx: i
+    });
+  }
+});
+
+const TOTAL_FRAMES = masterFrames.length;
+
+// ── Preload all images ───────────────────────────
+const preloaded = new Array(TOTAL_FRAMES).fill(null);
+let loadedCount = 0;
+const fill  = document.getElementById('loader-fill');
+const pctEl = document.getElementById('loader-pct');
+
+function preloadAll() {
+  return new Promise(resolve => {
+    masterFrames.forEach((f, i) => {
+      const img = new Image();
+      img.onload = img.onerror = () => {
+        loadedCount++;
+        preloaded[i] = img;
+        const p = Math.round((loadedCount / TOTAL_FRAMES) * 100);
+        fill.style.width = p + '%';
+        pctEl.textContent = p + '%';
+        if (loadedCount === TOTAL_FRAMES) resolve();
+      };
+      img.src = f.src;
+    });
+  });
+}
+
+// ── Scroll container height ──────────────────────
+function setScrollHeight() {
+  const sc = document.getElementById('scroll-container');
+  sc.style.height = (TOTAL_FRAMES * PX_PER_FRAME + window.innerHeight) + 'px';
+}
+
+// ── State ────────────────────────────────────────
+let currentFrameIdx = 0;
+let ticking = false;
+const activeImg = document.getElementById('active-frame');
+
+// ── Overlays ─────────────────────────────────────
+const overlayIds = ['hero-overlay','interior-overlay','engine-overlay','final-overlay'];
+const overlays   = overlayIds.map(id => document.getElementById(id));
+
+function updateOverlays(sceneIdx, sceneFraction) {
+  overlays.forEach((el, i) => {
+    if (i === sceneIdx) {
+      const show = sceneFraction > 0.08 && sceneFraction < 0.92;
+      el.classList.toggle('hidden', !show);
+      if (show) el.classList.add('visible');
+      else el.classList.remove('visible');
+    } else {
+      el.classList.add('hidden');
+      el.classList.remove('visible');
+    }
+  });
+  // Hero always visible at start
+  if (sceneIdx === 0) {
+    overlays[0].classList.remove('hidden');
+  }
+}
+
+// ── Section dots ─────────────────────────────────
+const dots = document.querySelectorAll('.ind-dot');
+function updateDots(sceneIdx) {
+  dots.forEach((d, i) => d.classList.toggle('active', i === sceneIdx));
+}
+
+// ── Main scroll handler ──────────────────────────
+function handleScroll() {
+  const scrollY = window.scrollY;
+  const maxScroll = TOTAL_FRAMES * PX_PER_FRAME;
+
+  // Global progress
+  const globalT = Math.min(1, scrollY / maxScroll);
+  document.getElementById('progress-bar').style.width = (globalT * 100) + '%';
+
+  // Which frame
+  const rawIdx = Math.floor(scrollY / PX_PER_FRAME);
+  const frameIdx = Math.max(0, Math.min(TOTAL_FRAMES - 1, rawIdx));
+
+  if (frameIdx !== currentFrameIdx) {
+    currentFrameIdx = frameIdx;
+    const frame = masterFrames[frameIdx];
+    // Swap src — instant, native quality
+    if (preloaded[frameIdx]) {
+      activeImg.src = preloaded[frameIdx].src;
+    }
+
+    // Scene info
+    const sceneIdx = frame.sceneIdx;
+    const sc = SCENES[sceneIdx];
+    const sceneFraction = frame.frameIdx / (sc.frameCount - 1);
+
+    updateOverlays(sceneIdx, sceneFraction);
+    updateDots(sceneIdx);
+  }
+
+  ticking = false;
+}
+
+window.addEventListener('scroll', () => {
+  if (!ticking) {
+    ticking = true;
+    requestAnimationFrame(handleScroll);
+  }
+}, { passive: true });
+
+
+
+// ── Swatches ─────────────────────────────────────
+document.querySelectorAll('.swatch').forEach(sw=>{
+  sw.addEventListener('click',()=>{
+    document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+    sw.classList.add('active');
+    const lbl=document.getElementById('color-name-label');
+    lbl.style.opacity='0';
+    setTimeout(()=>{ lbl.textContent=sw.dataset.color; lbl.style.opacity='1'; },200);
+  });
+});
+
+// ── Boot ─────────────────────────────────────────
+setScrollHeight();
+window.addEventListener('resize', setScrollHeight);
+
+preloadAll().then(() => {
+  const loader = document.getElementById('loader');
+  loader.classList.add('fade-out');
+  setTimeout(() => loader.remove(), 900);
+
+  // Show first frame
+  if (preloaded[0]) activeImg.src = preloaded[0].src;
+  overlays[0].classList.remove('hidden');
+});
+</script>
+</body>
+</html>
