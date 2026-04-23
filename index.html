@@ -144,6 +144,49 @@ body{background:var(--dark);color:var(--white);font-family:'Barlow',sans-serif;f
   .bullet-list li{justify-content:flex-start}
   #engine-overlay{left:5vw;right:5vw;max-width:100%}
 }
+@media (max-width: 768px) {
+  #nav { padding: 1.2rem 1.5rem; }
+  .nav-links { display: none; }
+  #section-indicator { display: none; }
+
+  /* Hero text */
+  #hero-overlay { bottom: 8vh; left: 5vw; right: 5vw; }
+  .hero-title { font-size: clamp(42px, 14vw, 72px); }
+
+  /* Interior — move to bottom left on mobile */
+  #interior-overlay {
+    top: auto; bottom: 10vh; right: auto;
+    left: 5vw; right: 5vw;
+    transform: translateY(0) translateX(30px);
+    text-align: left; max-width: 100%;
+  }
+  #interior-overlay.visible { transform: translateY(0) translateX(0); }
+  .bullet-list { align-items: flex-start; }
+  .bullet-list li { justify-content: flex-start; }
+  .bullet-list li::before { order: -1; }
+
+  /* Engine */
+  #engine-overlay {
+    top: auto; bottom: 10vh;
+    left: 5vw; right: 5vw; max-width: 100%;
+    transform: translateY(0) translateX(-30px);
+  }
+  #engine-overlay.visible { transform: translateY(0) translateX(0); }
+  .spec-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* Final */
+  #final-overlay {
+    bottom: 6vh;
+    width: 92vw;
+  }
+  .final-car-name { font-size: clamp(32px, 10vw, 52px); }
+  .cta-row { flex-direction: column; align-items: center; }
+  .btn-primary, .btn-secondary { width: 100%; max-width: 260px; }
+
+  /* Footer */
+  #footer { padding: 4rem 1.5rem 2rem; }
+  .footer-details { flex-direction: column; gap: 1.5rem; align-items: center; }
+}
 </style>
 </head>
 <body>
@@ -273,7 +316,7 @@ const SCENES = [
 ];
 
 // px of scroll per frame — lower = faster
-const PX_PER_FRAME = 5;
+const PX_PER_FRAME = window.innerWidth < 768 ? 3 : 5;
 
 // ── Build master frame list ──────────────────────
 // Each entry: { src, sceneIdx, frameIdx }
